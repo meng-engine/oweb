@@ -53,9 +53,9 @@ ndebug     = true
 trim_paths = true
 
 [dependencies]
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.view = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
 oweb.shell = { path = "../shell" }
 mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }    # the site as a subject of the page's runtime (AG5)
 mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }  # its catalog
@@ -64,9 +64,9 @@ openlifa.openas = "0.2.1"
 
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.6"
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
 oweb = { path = "../oweb" }  # the command, asked of the same built site as the page's subject (doors_test)
 
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02", host-module = true }

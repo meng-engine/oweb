@@ -48,22 +48,22 @@ mlibs.markdown = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e
 mlibs.text.fonts = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }  # every script a page shows carried with it (D-214)
 mlibs.text.subset = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }  # a site's faces cut to the characters its pages show (UI5, CF3)
 oweb.shell = { path = "../shell" }  # a page's shell: one view for the builder and for the program a page loads
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
-omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.view = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
+omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }
 openlifa.openas = "0.2.1"
 mcpplibs.os     = "0.4.14"
 
 # Its build program (build.mcpp): the catalog's reference page carried in the library.
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02", host-module = true }
 
 [test]
 programs = "directory"  # tests/site/: one program, each file run and filtered on its own (not named as the program `oweb`: mcpp#1028)
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-omui.host.web = { git = "https://github.com/meng-engine/omui", rev = "0371a099f9aefb51e1e1c05c9f349ebab54cf7aa" }  # the layer over the canvas, held to the page before the program (layer_test)
+omui.host.web = { git = "https://github.com/meng-engine/omui", rev = "7d46385d6984c34a44b0930a027684f5af6eaa02" }  # the layer over the canvas, held to the page before the program (layer_test)
