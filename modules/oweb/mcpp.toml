@@ -36,34 +36,34 @@ sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
 # The command is the subject `site` behind the tool kernel's entries (mlibs.agent:host, T0).
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }
-mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # the delivery manifest and its budgets (ST6)
-mlibs.control.gen = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # a catalog's reference page, generated at each build (ST3)
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # a page's pictures read as its frame is drawn: their sizes are the page's
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # mlibs.names: the nearest field for a mistyped one
-mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }    # oweb.config.ts evaluated to its snapshot
-mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # a snapshot's format checked before it is read
-mlibs.markdown = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }
-mlibs.text.fonts = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # every script a page shows carried with it (D-214)
-mlibs.text.subset = { git = "https://github.com/meng-engine/mlibs", rev = "9a1b1cc3620b99955241ed8a22886757640dba60" }  # a site's faces cut to the characters its pages show (UI5, CF3)
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }
+mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # the delivery manifest and its budgets (ST6)
+mlibs.control.gen = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # a catalog's reference page, generated at each build (ST3)
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # a page's pictures read as its frame is drawn: their sizes are the page's
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # mlibs.names: the nearest field for a mistyped one
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }    # oweb.config.ts evaluated to its snapshot
+mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # a snapshot's format checked before it is read
+mlibs.markdown = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }
+mlibs.text.fonts = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # every script a page shows carried with it (D-214)
+mlibs.text.subset = { git = "https://github.com/meng-engine/mlibs", rev = "e1bb904a72bd83da551bfddd8a9946ffea5f3274" }  # a site's faces cut to the characters its pages show (UI5, CF3)
 oweb.shell = { path = "../shell" }  # a page's shell: one view for the builder and for the program a page loads
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
-omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
+omui.view = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
+omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
+omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }
 openlifa.openas = "0.2.1"
 mcpplibs.os     = "0.4.14"
 
 # Its build program (build.mcpp): the catalog's reference page carried in the library.
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b", host-module = true }
 
 [test]
 programs = "directory"  # tests/site/: one program, each file run and filtered on its own (not named as the program `oweb`: mcpp#1028)
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-omui.host.web = { git = "https://github.com/meng-engine/omui", rev = "6ba9e26454923c5f37079096b2d343fe7ade1482" }  # the layer over the canvas, held to the page before the program (layer_test)
+omui.host.web = { git = "https://github.com/meng-engine/omui", rev = "606e4160c82f10a6fa7722c05c413bd42599b41b" }  # the layer over the canvas, held to the page before the program (layer_test)
