@@ -15,6 +15,7 @@ import omui.ui.base;
 import omui.ui.markdown;
 import oweb.shell;
 import :site;
+import mlibs.quote;
 
 namespace oweb {
 
@@ -23,32 +24,10 @@ namespace {
 namespace md = mlibs::markdown;
 using Node = omui::spec::SemanticNode;
 
-std::string utf8(const std::filesystem::path& path) { return mcpplibs::os::fs::utf8(path); }
-// With `/` between its parts on every system: an address, a path a table records.
-std::string generic(const std::filesystem::path& path) {
-    const std::u8string text = path.generic_u8string();
-    return {reinterpret_cast<const char*>(text.data()), text.size()};
-}
-
 std::expected<std::string, std::string> read(const std::filesystem::path& file) {
     auto text = mcpplibs::os::fs::read(file);
-    if (!text) return std::unexpected(std::format("{}: {}", utf8(file), text.error().message()));
+    if (!text) return std::unexpected(std::format("{}: {}", mcpplibs::os::fs::utf8(file), text.error().message()));
     return std::move(*text);
-}
-
-// Text and attribute values as HTML and XML read them.
-std::string escaped(std::string_view text) {
-    std::string out;
-    for (const char c : text) {
-        switch (c) {
-            case '&': out += "&amp;"; break;
-            case '<': out += "&lt;"; break;
-            case '>': out += "&gt;"; break;
-            case '"': out += "&quot;"; break;
-            default: out += c;
-        }
-    }
-    return out;
 }
 
 // A page's address: pages/index.md is "/", pages/guide/start.md "/guide/start/", a directory's index.md its own.
@@ -56,7 +35,7 @@ std::string address_of(const std::filesystem::path& from_pages) {
     std::filesystem::path path = from_pages;
     path.replace_extension();
     if (path.filename() == "index") path = path.parent_path();
-    const std::string inner = generic(path);
+    const std::string inner = mcpplibs::os::fs::generic_utf8(path);
     return inner.empty() || inner == "." ? "/" : std::format("/{}/", inner);
 }
 
@@ -69,7 +48,7 @@ std::optional<std::pair<std::string, std::string>> inside(std::string_view sourc
     const std::size_t cut = href.find_first_of("#?");
     const std::string_view path = href.substr(0, cut), rest = cut == std::string_view::npos ? std::string_view{} : href.substr(cut);
     const std::filesystem::path target = (mcpplibs::os::fs::from_utf8(source).parent_path() / mcpplibs::os::fs::from_utf8(path)).lexically_normal();
-    const std::string normal = generic(target);
+    const std::string normal = mcpplibs::os::fs::generic_utf8(target);
     if (normal.starts_with("..")) return std::nullopt;
     return std::pair{normal, std::string(rest)};
 }
@@ -257,7 +236,7 @@ struct Filled {
 std::expected<std::string, std::string> from_world(std::string page, const Filled& filled, const std::filesystem::path& world) {
     const auto wrong = [&](std::string_view missing) {
         return std::unexpected(std::format("{}: no world's page — {} is not there once (a world is a program packed with `omui-gen dist-toy --world`: `omui build --web` of oweb.reader)",
-                                           utf8(world / "index.html"), missing));
+                                           mcpplibs::os::fs::utf8(world / "index.html"), missing));
     };
     const auto put = [&](std::string_view place, std::string_view text) {
         const std::size_t at = page.find(place);
@@ -273,10 +252,10 @@ std::expected<std::string, std::string> from_world(std::string page, const Fille
     constexpr std::string_view opening = "<html lang=\"", title = "<title>";
     const std::size_t language = page.find(opening), language_end = language == std::string::npos ? language : page.find('"', language + opening.size());
     if (language_end == std::string::npos) return wrong("<html lang=…>");
-    page.replace(language + opening.size(), language_end - language - opening.size(), escaped(filled.language));
+    page.replace(language + opening.size(), language_end - language - opening.size(), mlibs::quote::xml(filled.language));
     const std::size_t titled = page.find(title), titled_end = titled == std::string::npos ? titled : page.find("</title>", titled);
     if (titled_end == std::string::npos) return wrong("<title>");
-    page.replace(titled + title.size(), titled_end - titled - title.size(), escaped(filled.title));
+    page.replace(titled + title.size(), titled_end - titled - title.size(), mlibs::quote::xml(filled.title));
     if (!put(world_document, filled.document)) return wrong(world_document);
     return page;
 }
@@ -371,7 +350,7 @@ std::expected<std::vector<Route>, std::string> collect(const std::filesystem::pa
         for (const Declared& declared : options.routes) {
             Route route;
             route.path = declared.path;
-            route.source = !declared.page.empty() ? generic(mcpplibs::os::fs::from_utf8(declared.page) / "index.html") : declared.reference.empty() ? declared.source : declared.reference;
+            route.source = !declared.page.empty() ? mcpplibs::os::fs::generic_utf8(mcpplibs::os::fs::from_utf8(declared.page) / "index.html") : declared.reference.empty() ? declared.source : declared.reference;
             route.reference = declared.reference;
             route.page = declared.page;
             route.title = declared.title;
@@ -379,10 +358,10 @@ std::expected<std::vector<Route>, std::string> collect(const std::filesystem::pa
             std::error_code missing;
             if (route.reference != own_catalog && !std::filesystem::is_regular_file(site / mcpplibs::os::fs::from_utf8(route.source), missing))
                 return std::unexpected(route.page.empty() ? std::format("the route `{}` states the {} {}, which is not in {}: write it, or take the route out of oweb.config.ts", route.path,
-                                                                        route.reference.empty() ? "page" : "catalog", route.source, utf8(site))
+                                                                        route.reference.empty() ? "page" : "catalog", route.source, mcpplibs::os::fs::utf8(site))
                                                           : std::format("the route `{}` states the built page {}, which has no index.html (from {}): build the application first "
                                                                         "(`omui build --web`), and state the directory its page was written into",
-                                                                        route.path, route.page, utf8(site)));
+                                                                        route.path, route.page, mcpplibs::os::fs::utf8(site)));
             if (std::ranges::contains(routes, route.path, &Route::path)) return std::unexpected(std::format("the route `{}` is stated twice: keep one", route.path));
             if (auto read_in = described(route); !read_in) return std::unexpected(read_in.error());
             routes.push_back(std::move(route));
@@ -391,23 +370,23 @@ std::expected<std::vector<Route>, std::string> collect(const std::filesystem::pa
     }
     const std::filesystem::path pages = site / "pages";
     std::error_code error;
-    if (!std::filesystem::is_directory(pages, error)) return std::unexpected(std::format("{} has no pages/: a site's pages are the Markdown files there", utf8(site)));
+    if (!std::filesystem::is_directory(pages, error)) return std::unexpected(std::format("{} has no pages/: a site's pages are the Markdown files there", mcpplibs::os::fs::utf8(site)));
     for (const auto& entry : std::filesystem::recursive_directory_iterator(pages, error)) {
         if (!entry.is_regular_file() || entry.path().extension() != ".md") continue;
         const std::filesystem::path from_pages = entry.path().lexically_relative(pages);
-        if (generic(from_pages) == "404.md") continue;  // the page for a lost address: no route (lost_page)
+        if (mcpplibs::os::fs::generic_utf8(from_pages) == "404.md") continue;  // the page for a lost address: no route (lost_page)
         Route route;
         route.path = address_of(from_pages);
-        route.source = std::format("pages/{}", generic(from_pages));
+        route.source = std::format("pages/{}", mcpplibs::os::fs::generic_utf8(from_pages));
         if (auto read_in = described(route); !read_in) return std::unexpected(read_in.error());
         routes.push_back(std::move(route));
     }
-    if (error) return std::unexpected(std::format("{}: {}", utf8(pages), error.message()));
+    if (error) return std::unexpected(std::format("{}: {}", mcpplibs::os::fs::utf8(pages), error.message()));
     std::ranges::sort(routes, {}, &Route::path);
     for (std::size_t at = 1; at < routes.size(); ++at)
         if (routes[at].path == routes[at - 1].path)
             return std::unexpected(std::format("{} and {} are one address ({}): keep one", routes[at - 1].source, routes[at].source, routes[at].path));
-    if (routes.empty()) return std::unexpected(std::format("{} has no page: a page is a Markdown file", utf8(pages)));
+    if (routes.empty()) return std::unexpected(std::format("{} has no page: a page is a Markdown file", mcpplibs::os::fs::utf8(pages)));
     return routes;
 }
 
@@ -423,7 +402,7 @@ std::string said_of(std::span<const Route> routes, const Route& route, const Sit
     for (const std::string& language : options.languages) {
         const Route* there = language == route.language ? &route : translated(routes, route, language, options);
         if (!there) continue;
-        others += std::format("\n<link rel=\"alternate\" hreflang=\"{}\" href=\"{}\">", escaped(language), escaped(relative(route.path, there->path)));
+        others += std::format("\n<link rel=\"alternate\" hreflang=\"{}\" href=\"{}\">", mlibs::quote::xml(language), mlibs::quote::xml(relative(route.path, there->path)));
         count += language != route.language;
     }
     if (count > 0) said += others;
@@ -506,7 +485,7 @@ std::expected<Page, std::string> written(const std::filesystem::path& site, std:
         const std::filesystem::path from = (site / mcpplibs::os::fs::from_utf8(route.source)).parent_path();
         const std::filesystem::path file = (source.starts_with('/') ? site / "pages" / mcpplibs::os::fs::from_utf8(source.substr(1)) : from / mcpplibs::os::fs::from_utf8(source)).lexically_normal();
         std::error_code missing;
-        if (!std::filesystem::is_regular_file(file, missing)) return std::unexpected(std::format("{} is not there", utf8(file)));
+        if (!std::filesystem::is_regular_file(file, missing)) return std::unexpected(std::format("{} is not there", mcpplibs::os::fs::utf8(file)));
         if (file.extension() == ".svg") {
             const auto text = read(file);
             if (!text) return std::unexpected(text.error());
@@ -557,7 +536,7 @@ std::expected<Page, std::string> written(const std::filesystem::path& site, std:
             const std::string_view path = href.substr(0, cut);
             std::error_code missing;
             if (std::filesystem::is_regular_file(adopted_of(site, route) / mcpplibs::os::fs::from_utf8(path), missing)) return std::nullopt;
-            const std::string inner = generic((mcpplibs::os::fs::from_utf8(route.path.substr(1)) / mcpplibs::os::fs::from_utf8(path)).lexically_normal());
+            const std::string inner = mcpplibs::os::fs::generic_utf8((mcpplibs::os::fs::from_utf8(route.path.substr(1)) / mcpplibs::os::fs::from_utf8(path)).lexically_normal());
             if (inner.starts_with("..")) return std::nullopt;
             from_address = std::format("/{}{}", inner == "." ? std::string() : inner, cut == std::string_view::npos ? std::string_view{} : href.substr(cut));
             href = from_address;
@@ -598,10 +577,10 @@ std::expected<Page, std::string> written(const std::filesystem::path& site, std:
         if (!std::filesystem::is_regular_file(site / mcpplibs::os::fs::from_utf8(target->first), missing))
             problem(std::format("{} names {}, which is not there ({})", route.source, href, target->first));
         const std::filesystem::path beside = mcpplibs::os::fs::from_utf8(std::string_view(target->first).substr(6));
-        const std::string directory = beside.has_parent_path() ? std::format("/{}/", generic(beside.parent_path())) : std::string("/");
+        const std::string directory = beside.has_parent_path() ? std::format("/{}/", mcpplibs::os::fs::generic_utf8(beside.parent_path())) : std::string("/");
         std::string to = relative(route.path, directory);
         if (to == "./") to.clear();
-        return std::format("{}{}{}", to, generic(beside.filename()), target->second);
+        return std::format("{}{}{}", to, mcpplibs::os::fs::generic_utf8(beside.filename()), target->second);
     };
     const auto addressed = [&](std::span<const Node> nodes, bool markdown) {
         std::vector<Node> out(nodes.begin(), nodes.end());
@@ -710,7 +689,7 @@ std::expected<Page, std::string> written(const std::filesystem::path& site, std:
                                                 semantic::look_sheet(look))
                                   : std::string(sheet);
     // A route says where its Markdown is; the page for a lost address says where the site is, and is no page to index.
-    const std::string said = lost ? std::format("<base href=\"{}\">\n<meta name=\"robots\" content=\"noindex\">", escaped(base)) : said_of(routes, route, options);
+    const std::string said = lost ? std::format("<base href=\"{}\">\n<meta name=\"robots\" content=\"noindex\">", mlibs::quote::xml(base)) : said_of(routes, route, options);
     const std::string title = options.title.empty() || options.title == route.title ? route.title : std::format("{} · {}", route.title, options.title);
     if (engine) {
         // The world's page with this page's document in it: the same document, read with no script until the page
@@ -742,7 +721,7 @@ std::expected<Page, std::string> written(const std::filesystem::path& site, std:
             "<!doctype html>\n<html lang=\"{}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             "<title>{}</title>\n<meta name=\"generator\" content=\"oweb\">\n{}\n<style>{}</style>\n"
             "</head>\n<body>\n{}</body>\n</html>\n",
-            escaped(route.language), escaped(title), said, style, body);
+            mlibs::quote::xml(route.language), mlibs::quote::xml(title), said, style, body);
     }
     page.problems = std::move(problems);
     return page;
@@ -757,12 +736,12 @@ std::expected<void, std::string> replaced(const std::filesystem::path& file, std
     std::filesystem::create_directories(file.parent_path(), error);
     std::filesystem::path beside = file;
     beside += ".writing";
-    if (auto written = mcpplibs::os::fs::write(beside, bytes); !written) return std::unexpected(std::format("{}: {}", utf8(file), written.error().message()));
+    if (auto written = mcpplibs::os::fs::write(beside, bytes); !written) return std::unexpected(std::format("{}: {}", mcpplibs::os::fs::utf8(file), written.error().message()));
     std::filesystem::rename(beside, file, error);
     if (error) {
         const std::string why = error.message();
         std::filesystem::remove(beside, error);
-        return std::unexpected(std::format("{}: {}", utf8(file), why));
+        return std::unexpected(std::format("{}: {}", mcpplibs::os::fs::utf8(file), why));
     }
     return {};
 }
@@ -790,7 +769,7 @@ std::expected<std::string, std::string> source_text(const std::filesystem::path&
         if (document.find_first_not_of(" \t\r\n") == std::string_view::npos)
             return std::unexpected(std::format("the route `{}`: {} holds no document — a built page says its first screen in `[data-omui=static]` (`omui build --web` writes it); "
                                                "without one the site's tables, its search and a reader that only fetches have nothing of the page",
-                                               route.path, utf8(file)));
+                                               route.path, mcpplibs::os::fs::utf8(file)));
         return md::to_markdown(md::from_html(document));
     }
     if (route.reference.empty()) return read(site / mcpplibs::os::fs::from_utf8(route.source));
@@ -802,7 +781,7 @@ std::expected<std::string, std::string> source_text(const std::filesystem::path&
     if (!catalog) {
         std::string problems;
         for (const std::string& problem : catalog.error()) problems += std::format("\n  {}", problem);
-        return std::unexpected(std::format("the route `{}`: {} is no operation catalog:{}", route.path, utf8(file), problems));
+        return std::unexpected(std::format("the route `{}`: {} is no operation catalog:{}", route.path, mcpplibs::os::fs::utf8(file), problems));
     }
     return mlibs::ops::emit_catalog_markdown(*catalog);
 }
@@ -825,7 +804,7 @@ std::expected<Page, std::string> evaluated(const std::filesystem::path& site, st
     auto html = read(file);
     if (!html) return std::unexpected(html.error());
     const std::size_t head = html->find("</head>");
-    if (head == std::string::npos) return std::unexpected(std::format("the route `{}`: {} has no head", route.path, utf8(file)));
+    if (head == std::string::npos) return std::unexpected(std::format("the route `{}`: {} has no head", route.path, mcpplibs::os::fs::utf8(file)));
     html->insert(head, std::format("{}\n", said_of(routes, route, options)));
     page->html = std::move(*html);
     return page;
@@ -876,7 +855,7 @@ std::string routes_json(std::span<const Route> routes, const SiteOptions& option
         // A source stated by a whole path of the machine that built the site (an application's page, a catalog a
         // configuration elsewhere names): the table is published, and says it by its directory's name.
         const std::filesystem::path file = mcpplibs::os::fs::from_utf8(route.source);
-        const std::string stated = !file.is_absolute() ? route.source : generic(file.parent_path().filename() / file.filename());
+        const std::string stated = !file.is_absolute() ? route.source : mcpplibs::os::fs::generic_utf8(file.parent_path().filename() / file.filename());
         list.push_back(Value{}
                            .set("path", route.path)
                            .set("source", stated)
@@ -899,9 +878,14 @@ std::string routes_json(std::span<const Route> routes, const SiteOptions& option
            "\n";
 }
 
+shell::Entry entry_of(const Route& route) {
+    return {route.path, route.source, route.title, route.language, route.headings};
+}
+
 Table table_of(std::span<const Route> routes, const SiteOptions& options) {
     Table table{options.title.empty() && !routes.empty() ? routes.front().title : options.title, options.url, options.languages, {}};
-    for (const Route& route : routes) table.routes.push_back({route.path, route.source, route.title, route.language, route.headings});
+    for (const Route& route : routes)
+        table.routes.push_back(entry_of(route));
     return table;
 }
 
@@ -915,7 +899,7 @@ bool is_built(const std::filesystem::path& site) {
 std::string sitemap_xml(std::span<const Route> routes, const SiteOptions& options) {
     const std::string base = options.url.ends_with('/') ? options.url.substr(0, options.url.size() - 1) : options.url;
     std::string out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-    for (const Route& route : routes) out += std::format("  <url><loc>{}{}</loc></url>\n", escaped(base), escaped(route.path));
+    for (const Route& route : routes) out += std::format("  <url><loc>{}{}</loc></url>\n", mlibs::quote::xml(base), mlibs::quote::xml(route.path));
     return out + "</urlset>\n";
 }
 
@@ -992,12 +976,12 @@ std::expected<Built, std::string> build(const std::filesystem::path& site, const
         std::vector<std::filesystem::path> held;
         for (const auto& entry : std::filesystem::recursive_directory_iterator(from, walking))
             if (entry.is_regular_file() && entry.path() != from / "index.html") held.push_back(entry.path());
-        if (walking) return std::unexpected(std::format("the route `{}`'s page {}: {}", page.route.path, utf8(from), walking.message()));
+        if (walking) return std::unexpected(std::format("the route `{}`'s page {}: {}", page.route.path, mcpplibs::os::fs::utf8(from), walking.message()));
         std::ranges::sort(held);
         for (const std::filesystem::path& file : held) {
             const auto bytes = read(file);
             if (!bytes) return std::unexpected(bytes.error());
-            if (auto written = write(directory + generic(file.lexically_relative(from)), *bytes); !written) return std::unexpected(written.error());
+            if (auto written = write(directory + mcpplibs::os::fs::generic_utf8(file.lexically_relative(from)), *bytes); !written) return std::unexpected(written.error());
         }
     }
     if (auto written = write("404.html", lost->html); !written) return std::unexpected(written.error());
@@ -1038,12 +1022,12 @@ std::expected<Built, std::string> build(const std::filesystem::path& site, const
         std::vector<std::filesystem::path> held;
         for (const auto& entry : std::filesystem::recursive_directory_iterator(world, walking))
             if (entry.is_regular_file() && entry.path() != world / "index.html") held.push_back(entry.path());
-        if (walking) return std::unexpected(std::format("the site's engine {}: {}", utf8(world), walking.message()));
+        if (walking) return std::unexpected(std::format("the site's engine {}: {}", mcpplibs::os::fs::utf8(world), walking.message()));
         std::ranges::sort(held);
         for (const std::filesystem::path& file : held) {
             const auto bytes = read(file);
             if (!bytes) return std::unexpected(bytes.error());
-            if (auto written = write(std::format("engine/{}", generic(file.lexically_relative(world))), *bytes); !written) return std::unexpected(written.error());
+            if (auto written = write(std::format("engine/{}", mcpplibs::os::fs::generic_utf8(file.lexically_relative(world))), *bytes); !written) return std::unexpected(written.error());
         }
     }
     // What pages/ holds beside its pages (pictures, files to download), at the same place.
@@ -1052,7 +1036,7 @@ std::expected<Built, std::string> build(const std::filesystem::path& site, const
         if (!entry.is_regular_file() || entry.path().extension() == ".md") continue;
         const auto bytes = read(entry.path());
         if (!bytes) return std::unexpected(bytes.error());
-        if (auto written = write(generic(entry.path().lexically_relative(site / "pages")), *bytes); !written) return std::unexpected(written.error());
+        if (auto written = write(mcpplibs::os::fs::generic_utf8(entry.path().lexically_relative(site / "pages")), *bytes); !written) return std::unexpected(written.error());
     }
     if (auto written = write("site.routes.xdef.json", routes_json(*routes, options)); !written) return std::unexpected(written.error());
     if (auto written = write("llms.txt", llms_txt(*routes, options)); !written) return std::unexpected(written.error());
@@ -1064,10 +1048,13 @@ std::expected<Built, std::string> build(const std::filesystem::path& site, const
     std::vector<mlibs::delivery::Budget> budgets;
     if (options.readable > 0) budgets.push_back({"a route readable", "**/index.html", mlibs::delivery::Measure::sent, mlibs::delivery::Over::each, options.readable});
     // The engine's share, where the site has one: what a visitor downloads once for the site's pages to be drawn
-    // and operated — the program (its launcher and its code), held to what the site states (none: counted); and,
-    // counted, the faces: the cuts its pages are set in (fetched with a page) and the whole ones (when text asks).
+    // and operated — the program (its launcher and its first part), held to what the site states (none: counted); and,
+    // counted, its other parts, fetched when an agent asks or a page holds an example (`<program>-<hash>.<part>.wasm`),
+    // and the faces: the cuts its pages are set in (fetched with a page) and the whole ones (when text asks).
     if (!options.engine.empty()) {
-        budgets.push_back({"the program", "engine/*", mlibs::delivery::Measure::sent, mlibs::delivery::Over::sum, options.program});
+        constexpr std::string_view asked = "engine/*.*.wasm";
+        budgets.push_back({"the program", "engine/*", mlibs::delivery::Measure::sent, mlibs::delivery::Over::sum, options.program, std::string(asked)});
+        budgets.push_back({"the program's other parts, on demand", std::string(asked), mlibs::delivery::Measure::sent, mlibs::delivery::Over::sum, 0});
         // The site's own cuts, by the name a face's file has (omui.semantic's font_key): an application's page keeps
         // its faces in the same directory under names of their own.
         budgets.push_back({"the pages' faces", "assets/omui-*.ttf", mlibs::delivery::Measure::sent, mlibs::delivery::Over::sum, 0});

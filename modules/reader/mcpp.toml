@@ -29,17 +29,22 @@ kind = "bin"
 main = "src/main.cpp"
 
 # The same program without what runs a page's live examples (the base components by name, view documents and their
-# expressions): what a page that holds none needs. Its functions are the world's first part (build.mcpp's `parts`):
-# the packed world is the program above cut in two, the second part fetched only by a page holding an example.
+# expressions), and that one without the agent surface too. The packed world is the program above cut in three by
+# them (build.mcpp's `part`): what every page needs; what an agent's first request fetches; what a page holding an
+# example fetches.
 [targets.oweb-reader-reading]
 kind = "bin"
 main = "src/reading/main.cpp"
 
+[targets.oweb-reader-quiet]
+kind = "bin"
+main = "src/quiet/main.cpp"
+
 [build]
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
-# The world's web profile is the workspace's without LTO. The world is packed in two parts by what the program without
-# examples carries (build.mcpp's `parts`: the functions of the sibling program, by name and body, and what they call
+# The world's web profile is the workspace's without LTO. The world is packed in parts by what the programs without
+# examples and without agents carry (build.mcpp's `part`: the functions of the sibling program, by name and body, and what they call
 # directly); under LTO the whole program's functions are cloned and inlined differently from the sibling's, and
 # what a first-part function calls through a table slot (a virtual call, an exception invoker) is no edge of that
 # cut — a page without examples then fetches its second part synchronously at the first frame (measured: 4 of 4
@@ -52,23 +57,28 @@ debug      = false
 ndebug     = true
 trim_paths = true
 
+# The page's exceptions are WebAssembly's own (Chrome 95, Firefox 100, Safari 15.2): no `invoke_*` trampoline in
+# JavaScript around a call that may throw, a smaller program and launcher.
+[target.'cfg(os = "emscripten")'.abi]
+exceptions = "wasm"
+
 [dependencies]
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a" }
-omui.view = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a" }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", default-features = false, features = ["view"] }
 oweb.shell = { path = "../shell" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "1bc1cc15d06c5bed0b92de66c6a75c3084681190" }    # the site as a subject of the page's runtime (AG5)
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "1bc1cc15d06c5bed0b92de66c6a75c3084681190" }  # its catalog
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }    # mlibs.hash: its state's hash, the site it reads
-openlifa.openas = "0.2.1"
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }    # the site as a subject of the page's runtime (AG5)
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }  # its catalog
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }    # mlibs.hash: its state's hash, the site it reads
+mcpplibs.os     = "0.4.23"                             # a page's program, or one that runs on its own
+openlifa.openas = "0.2.8"
 
 [dev-dependencies]
-mcpplibs.mtest     = "0.11.6"
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a" }
-omui.semantic = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a" }
-oweb = { path = "../oweb" }  # the command, asked of the same built site as the page's subject (doors_test)
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "1bc1cc15d06c5bed0b92de66c6a75c3084681190" }  # the agent contract on the page's subject (doors_test)
+mcpplibs.mtest     = "0.11.7"
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+oweb = { path = "../../." }  # the command, asked of the same built site as the page's subject (doors_test)
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }  # the agent contract on the page's subject (doors_test)
 
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "19fd3771c2770ea3603685a3a68768fc61b68b2a", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", host-module = true }

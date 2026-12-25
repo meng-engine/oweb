@@ -1,8 +1,73 @@
-# oweb: a repository of the meng engine; its members below (design 2026-12-17 §4.3).
+# oweb — a site framework on omui (0.1.0 plan §4.4, D-275; design 2026-11-26-oweb-site-framework-design.md): a
+# directory of pages built into a site in which every route is one semantic tree written three ways — the canvas
+# for people (the engine, by the page's load policy), `index.html` for a reader without scripts and for search
+# engines, `index.md` for an agent that only fetches — with the routes as the one table the navigation, the
+# sitemap and the site's description come from. One package: its duties are directories of src/ (D-99).
+[package]
+name        = "oweb"
+version     = "0.1.0"
+description = "A site framework on omui: pages built into routes, each written as HTML and as Markdown from its semantic tree; the routes table, the sitemap, the site's description for agents"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows"]
+repo        = "https://github.com/meng-engine/oweb"
+
+[package.metadata.openmui]
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: the oweb framework and command, a project of its own on omui (D-275)"
+kind = "tool"
+reexports = ["meng.agent", "mlibs.delivery", "oweb.shell"]  # what its interface re-exports (lint module-closure)
+agent = "tool"
+
+# Declared data this package owns (xdef, D-209): a site's configuration (oweb.config.ts, defineSite) and the two
+# tables a build writes.
+[package.metadata.openmui.xdef]
+kinds   = { site = 1, routes = 1, search = 1 }
+modules = { "oweb/define" = ["site"] }
+
+[targets.oweb-core]
+kind = "lib"
+
+[targets.oweb]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
+
+[dependencies]
+# The command is the subject `site` behind the tool kernel's entries (meng.agent:host, T0).
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e", features = ["host"] }
+mlibs.delivery = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the delivery manifest and its budgets (ST6)
+mlibs.ops = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a catalog's reference page, generated at each build (ST3)
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a page's pictures read as its frame is drawn: their sizes are the page's
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.names: the nearest field for a mistyped one
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }    # oweb.config.ts evaluated to its snapshot
+mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a snapshot's format checked before it is read
+mlibs.markdown = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.text.fonts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # every script a page shows carried with it (D-214)
+mlibs.text.subset = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a site's faces cut to the characters its pages show (UI5, CF3)
+oweb.shell = { path = "modules/shell" }  # a page's shell: one view for the builder and for the program a page loads
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }
+openlifa.openas = "0.2.8"
+mcpplibs.os     = "0.4.23"
+
+# Its build program (build.mcpp): the catalog's reference page carried in the library.
+[build-dependencies]
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112", host-module = true }
+
+[test]
+programs = "directory"  # tests/site/: one program, each file run and filtered on its own (not named as the program `oweb`: mcpp#1028)
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.7"
+omui.host.web = { git = "https://github.com/meng-engine/omui", rev = "eceb1aff7ad675319c158eb394a011d730fb7112" }  # the layer over the canvas, held to the page before the program (layer_test)
 
 [workspace]
 members = [
-    "modules/oweb",
     "modules/shell",
     "modules/reader",
     "modules/rules",
@@ -20,13 +85,18 @@ debug = false
 strip = true
 
 # Sanitizers (plan §19.1 "内存"): AddressSanitizer and UndefinedBehavior-
-# Sanitizer over every unit of the graph, the first finding fatal. CI runs
+# Sanitizer over every C++ unit of the graph, the first finding fatal. CI runs
 # `mcpp test --workspace --profile sanitize` nightly on Linux.
+# `dialect_cxxflags` reaches every C++ unit; a profile's `cxxflags` and `cflags`
+# reach the selected members alone (mcpp 04 §2.9), so C units of dependencies
+# (QuickJS among them) are not instrumented by this profile: with clang,
+# `CCC_OVERRIDE_OPTIONS='# +-fsanitize=address,undefined'` and `--cache off`
+# reach them too.
 [workspace.profile.sanitize]
 opt      = 1
 debug    = true
 cflags   = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]
-cxxflags = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]
+dialect_cxxflags = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]
 ldflags  = ["-fsanitize=address,undefined"]
 
 # The Web (D-84): wasm32-emscripten. Exceptions, as the libraries that throw
@@ -45,7 +115,7 @@ exceptions = true
 #
 # A symbol map beside each program (<program>.js.symbols: a function's index, its
 # name): a release's stack named, and a split page's first half said by owner
-# (site-devtools site split --names). The program itself is unchanged.
+# (omui-devtools page split --names). The program itself is unchanged.
 # No RTTI on the Web: the code uses none (no dynamic_cast, typeid or std::any anywhere; mtest and the libraries are
 # the same), and every polymorphic class and class template instance carried a type_info with its mangled name —
 # 132 KiB of the site's data, 25,387 B sent before its first frame (the Web-program size design §14). A dialect
@@ -110,7 +180,7 @@ trim_paths = true
 # 1.35, in all 3.51 to 2.38; first frame and frames the same (Chromium). The
 # native release profile stays the one for performance.
 # Linked with LTO: the site's first half sends 25,415 B less, its second half 132,890 B less (§14). The documents reader
-# states its own web profile without it (modules/projects/oweb/reader/mcpp.toml: its parts' cut does not follow
+# states its own web profile without it (modules/projects/oweb/modules/reader/mcpp.toml: its parts' cut does not follow
 # indirect calls yet, §14.8).
 [workspace.profile.web]
 opt        = "z"
@@ -141,4 +211,5 @@ ldflags = ["-Wl,--allow-multiple-definition", "-Wl,--gc-sections"]
 # HarfBuzz's amalgamated unit exceeds COFF's 2^15 sections under GCC; the big
 # object format lifts the limit. Graph-wide, so it reaches that dependency.
 dialect_cxxflags = ["-Wa,-mbig-obj"]
+
 

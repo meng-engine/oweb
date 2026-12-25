@@ -5,7 +5,7 @@ The rules of the whole system (layers, single owners, agent-native design, deter
 ## What this repository is
 
 - A site framework on omui, layer 4, beside the game layer: neither knows the other (D-275). It depends on omui and mlibs; nothing of meng, Meng Studio or a work.
-- One product with its command (`oweb`); its duties are directories of `modules/oweb/src/` (D-99); `templates/docs` is the documents template and its sample.
+- One product with its command (`oweb`); its duties are directories of `src/` (D-99); `templates/docs` is the documents template and its sample.
 
 ## Rules of this repository
 
@@ -32,4 +32,4 @@ Run through the governor (90% of the machine at most): `oweb-devtools govern -- 
 
 - [STATUS.md](STATUS.md): this repository's open tasks and reds, at most 200 lines, a row a task (≤ 600 characters, with its evidence).
 - A commit is one checkpoint with its evidence in the body; its subject at most 100 characters. Work arrives on the `design` branch's pull request; it merges with a merge commit only at release quality, after omui.
-- Detail lives in [docs/](docs); the README stays within 100 lines.
+- Detail lives in [docs/](docs); the README, like each package's, stays within 50 lines.
