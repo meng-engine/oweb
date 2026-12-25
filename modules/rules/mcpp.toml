@@ -33,4 +33,4 @@ sources = ["src/*.cppm", "src/*.cpp"]
 # (`oweb = { version = "…", tools = ["oweb"] }` beside this package), and the
 # rule runs it.
 [dependencies]
-mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a", reexport = true }
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700", reexport = true }
