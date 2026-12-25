@@ -24,7 +24,7 @@ kind = "lib"
 sources = ["src/*.cppm", "src/*.cpp"]
 
 [dependencies]
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # the page's projection as its host hands it over
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", default-features = false, features = ["view"] }
-omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef" }
-omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "bbc9f01dae240580df654b1d894c25ede2b68eef", features = ["views"] }  # views: a page's live examples (```view)
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "af0b684dbcb24061cc04e163ede149a7930e8cdf" }  # the page's projection as its host hands it over
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d", default-features = false, features = ["view"] }
+omui.ui.base = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d" }
+omui.ui.markdown = { git = "https://github.com/meng-engine/omui", rev = "c8aea1b55ab1cb255908c72813004e184650637d", features = ["views"] }  # views: a page's live examples (```view)
