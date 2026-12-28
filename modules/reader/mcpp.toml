@@ -63,11 +63,11 @@ trim_paths = true
 exceptions = "wasm"
 
 [dependencies]
-omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "f7f5a9eb00988bfc0eef86986ab3a58b4721f140", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "f7f5a9eb00988bfc0eef86986ab3a58b4721f140", default-features = false, features = ["view"] }
+omui.sdk = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0", default-features = false, features = ["app", "no-aat-text"] }  # no runtime generation: it draws documents; its three faces carry OpenType layout
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0", default-features = false, features = ["view"] }
 oweb.shell = { path = "../shell" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb" }    # the site as a subject of the page's runtime (AG5)
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb" }  # its catalog
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "11d07b2f718680cc7b04fe03e10459874beab00f" }    # the site as a subject of the page's runtime (AG5)
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "11d07b2f718680cc7b04fe03e10459874beab00f" }  # its catalog
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }    # mlibs.hash: its state's hash, the site it reads
 mcpplibs.os     = "0.4.27"                             # a page's program, or one that runs on its own
@@ -75,10 +75,10 @@ openlifa.openas = "0.2.8"
 
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.7"
-omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "f7f5a9eb00988bfc0eef86986ab3a58b4721f140" }
-omui.core = { git = "https://github.com/meng-engine/omui", rev = "f7f5a9eb00988bfc0eef86986ab3a58b4721f140" }
+omui.host.headless = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0" }
+omui.core = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0" }
 oweb = { path = "../../." }  # the command, asked of the same built site as the page's subject (doors_test)
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "f14feb8c4f852f6293003adf2b73b94621105cdb" }  # the agent contract on the page's subject (doors_test)
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "11d07b2f718680cc7b04fe03e10459874beab00f" }  # the agent contract on the page's subject (doors_test)
 
 [build-dependencies]
-omui.build = { git = "https://github.com/meng-engine/omui", rev = "f7f5a9eb00988bfc0eef86986ab3a58b4721f140", host-module = true }
+omui.build = { git = "https://github.com/meng-engine/omui", rev = "f26bbc6d4eea68fc6ff62b329df5941338ae91e0", host-module = true }
