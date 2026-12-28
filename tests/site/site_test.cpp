@@ -166,6 +166,7 @@ static UTest cases{"oweb.site", [] {
         put("reader-0123.js", "/* the launcher */");
         put("reader-4567.wasm", std::string("\0asm\1\0\0\0", 8));
         put("reader-89ab.asked.wasm", std::string("\0asm\1\0\0\0 what an agent asks", 27));
+        put("reader-cdef.wgsl.json", "{}");  // a device's shaders: one kind of the two, where a page has a device
         put("assets/89ab.ttf", "a face");
         const auto out = scratch("docs-engine"), looked_out = scratch("docs-engine-look");
         const auto built = oweb::build(data() / "docs", out, {.languages = {"en", "zh"}, .engine = world.string(), .load = "idle"});
@@ -214,7 +215,7 @@ static UTest cases{"oweb.site", [] {
             const auto sent_of = [&](std::string_view path) { return std::ranges::find(built->delivery.files, path, &mlibs::delivery::File::path)->sent(); };
             expect(program->files == 2u && program->found == sent_of("engine/reader-0123.js") + sent_of("engine/reader-4567.wasm") && program->budget.most == 0u && program->within)
                 << program->files << " " << program->found;
-            expect(parts->files == 1u && parts->found == sent_of("engine/reader-89ab.asked.wasm") && parts->within);
+            expect(parts->files == 2u && parts->found == sent_of("engine/reader-89ab.asked.wasm") + sent_of("engine/reader-cdef.wgsl.json") && parts->within);
             expect(whole->files == 1u && whole->found == sent_of("engine/assets/89ab.ttf") && cuts->files >= 1u && cuts->found > 0u && cuts->within && whole->within);
             expect(built->delivery.within() && read(out / "site.delivery.xdef.json").contains("\"name\":\"the program\"")) << "counted is not held";
             // Stated, it is held: a byte under what the program sends is over, and the answer names the share.
