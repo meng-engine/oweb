@@ -44,7 +44,7 @@ void offer_at_start(omui::Runtime& made) {
 
 std::unique_ptr<omui::agent::AgentPort> site_port(omui::Runtime& made, omui::agent::PageOptions options) {
     offer_site(made);
-    return omui::agent::make_page_port(made, std::move(options));
+    return omui::make_page_port(made, std::move(options));
 }
 
 int program(int argc, char** argv, void (*examples)(), omui::agent::PortFactory agents) {
